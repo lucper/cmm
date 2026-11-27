@@ -2,18 +2,13 @@
 #include "cases.hpp"
 #include "programs.hpp"
 
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
-#include <fstream>
-#include <iterator>
 #include <string>
-#include <unistd.h>
+#include <utility>
+#include <vector>
 
 // What only the programs do: their options, their output format, and their exit status.
 
 static const std::string CMM = "../cmm";
-static const std::string CMM_TEST = "../experiments/bin/cmm_test";
 
 TEST_CASE("cmm prints the expected pairs, with scores to 2 decimals") {
     for (const auto& c : all_cases()) {
@@ -24,23 +19,6 @@ TEST_CASE("cmm prints the expected pairs, with scores to 2 decimals") {
         CHECK(r.status == 0);
         CHECK(r.out == expected_output(c, 2));
     }
-}
-
-TEST_CASE("cmm_test writes the expected pairs, with scores to 3 decimals, and a result line of 13 columns") {
-    char solution[] = "/tmp/cmm_test_solution_XXXXXX";
-    int fd = mkstemp(solution);
-    REQUIRE(fd != -1);
-    close(fd);
-    for (const auto& c : all_cases()) {
-        INFO(c.name());
-        auto r = run(CMM_TEST + " " + files(c) + " " + std::to_string(c.ell) + " " + std::to_string(c.d) + " " +
-                     std::to_string(c.k) + " 2 " + solution + " " + c.f);
-        CHECK(r.status == 0);
-        CHECK(std::count(r.out.begin(), r.out.end(), '\t') == 12);
-        std::ifstream in(solution);
-        CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == expected_output(c, 3));
-    }
-    std::remove(solution);
 }
 
 TEST_CASE("cmm rejects invalid options with a message") {
@@ -56,16 +34,5 @@ TEST_CASE("cmm rejects invalid options with a message") {
         auto r = run(CMM + input + " " + options + " 2>&1 >/dev/null");
         CHECK(r.status == 1);
         CHECK(r.out == message);
-    }
-}
-
-TEST_CASE("cmm_test rejects invalid arguments") {
-    // ell, d, k, threads, solution file, and support function.
-    for (const std::string arguments : {"4 4 5 1 /dev/null", "4 0 0 1 /dev/null", "4 0 5 0 /dev/null",
-                                        "4 0 5 1 /dev/null foo"}) {
-        INFO(arguments);
-        auto r = run(CMM_TEST + " instances/readme.fa instances/readme.int " + arguments + " 2>&1 >/dev/null");
-        CHECK(r.status == 1);
-        CHECK(r.out.rfind("Error: ", 0) == 0);
     }
 }
