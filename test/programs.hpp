@@ -47,8 +47,4 @@ inline std::string expected_output(const test_case_t& c, int decimals) {
     return out;
 }
 
-inline std::string files(const test_case_t& c) {
-    return "instances/" + c.instance + ".fa instances/" + c.instance + ".int";
-}
-
 #endif

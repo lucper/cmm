@@ -23,10 +23,9 @@ MPIFLAGS      := -DOMPI_SKIP_MPICXX -DMPICH_SKIP_MPICXX
 MPI_NP        := 4
 MPI_TIMEOUT   := 120
 
-# Runs the tests, of the search and of the programs cmm and cmm_test.
+# Runs the tests, of the search and of the program cmm.
 .PHONY: check
 check: tests
-	$(MAKE) -s -C $(ALG_DIR)/experiments/src
 	./tests
 
 tests: $(OBJS) $(CORE_OBJS)
@@ -38,7 +37,6 @@ tests: $(OBJS) $(CORE_OBJS)
 .PHONY: check_mpi
 check_mpi: tests_mpi tests_programs_mpi
 	$(MAKE) -s -C $(ALG_DIR) cmm_mpi
-	$(MAKE) -s -C $(ALG_DIR)/experiments/src cmm_test_mpi
 	mpirun --oversubscribe --timeout $(MPI_TIMEOUT) -np $(MPI_NP) ./tests_mpi
 	./tests_programs_mpi
 
